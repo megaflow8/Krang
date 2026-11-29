@@ -10,7 +10,7 @@ HOMEPAGE="https://www.freedesktop.org/wiki/Software/AccountsService/"
 SRC_URI="https://gitlab.freedesktop.org/accountsservice/accountsservice/-/archive/${PV}/accountsservice-${PV}.tar.bz2"
 
 LICENSE="GPL-3+"
-SLOT="0"
+SLOT="0/1"
 KEYWORDS="~amd64"
 
 # elogind en systemd vlaggen verwijderd uit IUSE
