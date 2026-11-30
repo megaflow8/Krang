@@ -29,3 +29,4 @@ USE="${USE} gif jpeg png svg webp google webkit"
 # Compression & Archiving
 USE="${USE} bzip2 lz4 lzma lzo rar zip zlib zstd"
 
+LLVM_SLOT="21"
