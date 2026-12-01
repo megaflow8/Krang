@@ -10,16 +10,15 @@ HOMEPAGE="https://gitlab.gnome.org/GNOME/gnome-session"
 LICENSE="GPL-2+"
 SLOT="0"
 KEYWORDS="~alpha ~amd64 ~arm ~arm64 ~loong ~ppc ~ppc64 ~riscv ~sparc ~x86"
-IUSE="doc elogind systemd"
+IUSE="doc systemd"
 
-REQUIRED_USE="^^ ( elogind systemd )"
+REQUIRED_USE="^^ ( systemd )"
 
 COMMON_DEPEND="
 	>=dev-libs/glib-2.82.0:2
 	gui-libs/gtk:4
 	gnome-base/gnome-desktop:4
 	systemd? ( >=sys-apps/systemd-242:0= )
-	elogind? ( >=sys-auth/elogind-242 )
 "
 
 # Pure-runtime deps from the session files should *NOT* be added here.
@@ -32,11 +31,10 @@ COMMON_DEPEND="
 RDEPEND="${COMMON_DEPEND}
 	>=gnome-base/gnome-settings-daemon-3.35.91
 	>=gnome-base/gsettings-desktop-schemas-0.1.7
-	sys-apps/dbus[elogind=,systemd=]
+	sys-apps/dbus[systemd=]
 
 	x11-misc/xdg-user-dirs
 	x11-misc/xdg-user-dirs-gtk
-	!systemd? ( >=gnome-base/gnome-session-openrc-$(ver_cut 1) )
 "
 DEPEND="${COMMON_DEPEND}"
 BDEPEND="
@@ -64,38 +62,19 @@ src_configure() {
 		$(meson_use doc docbook)
 		-Dman=true
 		-Dsystemduserunitdir="$(systemd_get_userunitdir)"
+		-Dmimeapps=true
 	)
 	meson_src_configure
 }
 
 src_install() {
 	meson_src_install
-
-	exeinto /etc/X11/Sessions
-	doexe "${FILESDIR}/Gnome"
-
-	newmenu "${FILESDIR}/defaults.list-r7" gnome-mimeapps.list
-
-	exeinto /etc/X11/xinit/xinitrc.d/
-	newexe "${FILESDIR}/15-xdg-data-gnome-r1" 15-xdg-data-gnome
-
-	# This should be done here as discussed in bug #270852
-	newexe "${FILESDIR}/10-user-dirs-update-gnome-r1" 10-user-dirs-update-gnome
-
-	# Set XCURSOR_THEME from current dconf setting instead of installing
-	# default cursor symlink globally and affecting other DEs (bug #543488)
-	# https://bugzilla.gnome.org/show_bug.cgi?id=711703
-	newexe "${FILESDIR}/90-xcursor-theme-gnome" 90-xcursor-theme-gnome
 }
 
 pkg_postinst() {
 	xdg_pkg_postinst
 	gnome2_schemas_update
 
-	if ! has_version gnome-base/gdm && ! has_version x11-misc/sddm; then
-		ewarn "If you use a custom .xinitrc for your X session,"
-		ewarn "make sure that the commands in the xinitrc.d scripts are run."
-	fi
 }
 
 pkg_postrm() {
