@@ -1,8 +1,13 @@
 #!/bin/bash
 
-# Set a default STEAM_RUNTIME value.
-: ${STEAM_RUNTIME:=@@STEAM_RUNTIME@@}
-export STEAM_RUNTIME
+# Disable STEAM_RUNTIME if preferred. This is unsupported by Valve, and
+# steam-overlay will stop making it configurable with a USE flag soon. Never
+# explicitly set STEAM_RUNTIME=1 as it breaks things. Rely on the default.
+if [[ ${STEAM_RUNTIME:-@@STEAM_RUNTIME@@} == 0 ]]; then
+	export STEAM_RUNTIME=0
+else
+	unset STEAM_RUNTIME
+fi
 
 # Gentoo's lsb-release doesn't set this.
 export DISTRIB_RELEASE="@@PVR@@"
@@ -11,8 +16,12 @@ export DISTRIB_RELEASE="@@PVR@@"
 export LD_LIBRARY_PATH+="${LD_LIBRARY_PATH+:}@@GENTOO_LD_LIBRARY_PATH@@"
 
 # Preload the extest library when running in a Wayland session.
-[[ -f "@@GENTOO_X86_LIBDIR@@/libextest.so" && ${XDG_SESSION_TYPE} == wayland ]] &&
-	export LD_PRELOAD+="${LD_PRELOAD+:}@@GENTOO_X86_LIBDIR@@/libextest.so"
+if [[ ${XDG_SESSION_TYPE} == wayland ]]; then
+	[[ -f "@@GENTOO_AMD64_LIBDIR@@/libextest.so" ]] &&
+		export LD_PRELOAD+="${LD_PRELOAD+:}@@GENTOO_AMD64_LIBDIR@@/libextest.so"
+	[[ -f "@@GENTOO_X86_LIBDIR@@/libextest.so" ]] &&
+		export LD_PRELOAD+="${LD_PRELOAD+:}@@GENTOO_X86_LIBDIR@@/libextest.so"
+fi
 
 # Preload libstdc++ on default-libcxx systems to avoid crashes. Loading the
 # 64-bit library prevents Steam from working at all, so only load the 32-bit
