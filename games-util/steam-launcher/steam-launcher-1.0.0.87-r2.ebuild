@@ -10,89 +10,70 @@ inherit desktop linux-info prefix xdg
 
 DESCRIPTION="Installer, launcher and supplementary files for Valve's Steam client"
 HOMEPAGE="https://store.steampowered.com"
-SRC_URI="https://repo.steampowered.com/steam/archive/stable/steam_${PV}.tar.gz"
+
+# emerge -u dev-python/{requests,vdf}
+# python <<EOF | sort
+# import requests, vdf
+# platform = "steamrt64"
+# req = requests.get(f"https://client-update.steamstatic.com/steam_client_{platform}")
+# data = vdf.loads(req.text)[platform]
+# print(data["version"])
+# for k, v in data.items():
+# 	if (
+# 		isinstance(v, dict) and
+# 		k[-10:] == f"_{platform}" and
+# 		k[0:-10] in ("bins_sdk", "bins", "runtime_steamrt", "steam", "steam_steamrt")
+# 	):
+# 		print("https://client-update.steamstatic.com/" + v['file'])
+# EOF
+
+SRC_URI="
+	https://client-update.steamstatic.com/bins_sdk_steamrt64.zip.46027cf264e6dc417a157b4affee30d5bc6b84f4
+	https://client-update.steamstatic.com/bins_steamrt64.zip.3b7aed410e7a931e7accc9df1f7500be0c6d82f8
+	https://client-update.steamstatic.com/runtime_steamrt_steamrt64.zip.8f4c4b537a0fa36841922b113d6d3ba93935d276
+	https://client-update.steamstatic.com/steam_steamrt64.zip.8ea5134e47f09fa0112c21f401feed6c8c56f576
+	https://client-update.steamstatic.com/steam_steamrt_steamrt64.zip.77d2f4ba16eb3e03e900484d817ad0754f628193
+	https://repo.steampowered.com/steam/archive/stable/steam_${PV%_p*}.tar.gz
+"
 S="${WORKDIR}/${PN}"
 
 LICENSE="ValveSteamLicense MIT"
 SLOT="0"
 KEYWORDS="~amd64"
-IUSE="+desktop-portal +dialogs +joystick +pulseaudio +steamruntime steamvr trayicon +udev video_cards_nvidia +vulkan wayland"
+IUSE="+desktop-portal +joystick +pulseaudio steamvr trayicon +udev udisks video_cards_nvidia +vulkan wayland"
 RESTRICT="bindist mirror test"
 
-# This can help to determine the dependencies:
-# find ~/.steam/root/ -exec readelf -d {} + 2>/dev/null | grep -F NEEDED | sort -u | grep -F -v -f <(ls -1 ~/.steam/root/ubuntu12_32/)
-
+BDEPEND="
+	app-arch/libarchive
+	app-misc/pax-utils
+"
 RDEPEND="
 	app-alternatives/tar
 	app-arch/xz-utils
 	app-shells/bash
-	media-libs/fontconfig[abi_x86_32]
-	sys-libs/libudev-compat[abi_x86_32]
+	media-libs/fontconfig
+	sys-apps/dbus
 	sys-process/lsof
-	virtual/opengl[abi_x86_32]
+	virtual/libudev
 	virtual/ttf-fonts
-	x11-libs/libdrm[abi_x86_32]
-	!x11-misc/virtualgl[-abi_x86_32]
-
-	steamruntime? (
-		!sys-apps/dbus[abi_x86_32,-X]
-		!x11-libs/cairo[abi_x86_32,-X]
-	)
-
-	!steamruntime? (
-		>=app-accessibility/at-spi2-core-2.46.0:2[abi_x86_32]
-		app-arch/bzip2[abi_x86_32]
-		app-i18n/ibus
-		dev-libs/dbus-glib[abi_x86_32]
-		dev-libs/expat[abi_x86_32]
-		dev-libs/glib:2[abi_x86_32]
-		dev-libs/nspr[abi_x86_32]
-		dev-libs/nss[abi_x86_32]
-		games-util/esteam
-		media-libs/alsa-lib[abi_x86_32]
-		media-libs/freetype[abi_x86_32]
-		media-libs/libpng-compat:1.2
-		media-libs/libva:0/2[abi_x86_32]
-		media-libs/openal[abi_x86_32]
-		media-video/pipewire:0/0.4[abi_x86_32]
-		net-misc/curl[abi_x86_32]
-		net-misc/networkmanager[abi_x86_32]
-		net-print/cups
-		sys-apps/dbus[abi_x86_32,X]
-		virtual/zlib[abi_x86_32]
-		virtual/libusb[abi_x86_32]
-		x11-libs/gdk-pixbuf[abi_x86_32]
-		x11-libs/gtk+:2[abi_x86_32]
-		x11-libs/libICE[abi_x86_32]
-		x11-libs/libSM[abi_x86_32]
-		x11-libs/libvdpau[abi_x86_32]
-		x11-libs/libX11[abi_x86_32]
-		x11-libs/libXcomposite[abi_x86_32]
-		x11-libs/libXcursor[abi_x86_32]
-		x11-libs/libXdamage[abi_x86_32]
-		x11-libs/libXext[abi_x86_32]
-		x11-libs/libXfixes[abi_x86_32]
-		x11-libs/libXi[abi_x86_32]
-		x11-libs/libXinerama[abi_x86_32]
-		x11-libs/libxkbcommon[abi_x86_32]
-		x11-libs/libXrandr[abi_x86_32]
-		x11-libs/libXrender[abi_x86_32]
-		x11-libs/libXScrnSaver[abi_x86_32]
-		x11-libs/libXtst[abi_x86_32]
-		x11-libs/pango[abi_x86_32]
-
-		dialogs? ( || (
-			>=gnome-extra/zenity-3
-			x11-terms/xterm
-		) )
-
-		trayicon? ( dev-libs/libappindicator:2[abi_x86_32] )
-	)
 
 	desktop-portal? ( sys-apps/xdg-desktop-portal )
-	pulseaudio? ( media-libs/libpulse[abi_x86_32] )
-	!pulseaudio? ( media-sound/apulse[abi_x86_32] )
+	pulseaudio? ( media-libs/libpulse )
+	!pulseaudio? ( media-sound/apulse )
 	steamvr? ( sys-apps/usbutils )
+	udisks? ( sys-fs/udisks:2 )
+
+	joystick? (
+		udev? ( games-util/game-device-udev-rules )
+		wayland? ( || (
+			x11-libs/extest
+			>=x11-base/xwayland-23.2.1[libei(+)]
+		) )
+	)
+
+	media-libs/libglvnd[abi_x86_32,X]
+	sys-devel/gcc[multilib]
+	sys-libs/glibc[multilib]
 	vulkan? ( media-libs/vulkan-loader[abi_x86_32,wayland?,X] )
 
 	!video_cards_nvidia? (
@@ -102,17 +83,6 @@ RDEPEND="
 		x11-drivers/nvidia-drivers[abi_x86_32,X]
 		vulkan? ( media-libs/vulkan-layers[abi_x86_32,wayland?,X] )
 	)
-
-	joystick? (
-		udev? ( games-util/game-device-udev-rules )
-		wayland? ( || (
-			x11-libs/extest[abi_x86_32]
-			>=x11-base/xwayland-23.2.1[libei(+)]
-		) )
-	)
-
-	>=sys-devel/gcc-4.6.0[multilib]
-	>=sys-libs/glibc-2.15[multilib]
 "
 
 PATCHES=(
@@ -120,54 +90,57 @@ PATCHES=(
 )
 
 pkg_setup() {
+	local CONFIG_CHECK="~IA32_EMULATION"
+	local ERROR_IA32_EMULATION="CONFIG_IA32_EMULATION is still required for the 64-bit client."
+
+	use joystick && CONFIG_CHECK+=" ~INPUT_UINPUT"
+	local ERROR_INPUT_UINPUT="CONFIG_INPUT_UINPUT is required for virtual controller support."
+
 	linux-info_pkg_setup
-
-	if ! { linux_config_exists && linux_chkconfig_present INPUT_UINPUT; }; then
-		ewarn "If you want to use Steam Input's virtual controller"
-		ewarn "implementation, please make sure CONFIG_INPUT_UINPUT"
-		ewarn "is enabled in your kernel config."
-
-		# Device Drivers
-		#  -> Input device support
-		#   -> Miscellaneous devices
-		#    -> User level driver support
-	fi
 }
 
-lib_path_entries() {
-	while true; do
-		echo -n ${EPREFIX}/usr/\\\\\${LIB}/${1}
-		shift
+src_unpack() {
+	unpack steam_${PV%_p*}.tar.gz
+	mkdir -p "${S}"/bootstrap || die
+	cd "${S}"/bootstrap || die
 
-		if [[ -n ${1} ]]; then
-			echo -n :
-		else
-			break
-		fi
+	local zip
+	for zip in ${A}; do
+		[[ ${zip} == *.zip.* ]] || continue
+		echo ">>> Unpacking ${zip} to ${PWD}"
+		# Valve's zip files have backslashes instead of forward slashes.
+		bsdtar -cf - "@${DISTDIR}/${zip}" | gtar -xf - --xform='s:\\:/:g' || die
 	done
 }
 
 src_prepare() {
 	default
 
-	sed \
-		-e "s#@@PVR@@#${PVR}#g" \
-		-e "s#@@GENTOO_LD_LIBRARY_PATH@@#$(lib_path_entries debiancompat fltk)#g" \
-		-e "s#@@GENTOO_X86_LIBDIR@@#${EPREFIX}/usr/$(ABI=x86 get_libdir)#g" \
-		-e "s#@@GENTOO_AMD64_LIBDIR@@#${EPREFIX}/usr/$(ABI=amd64 get_libdir)#g" \
-		-e "s#@@STEAM_RUNTIME@@#$(usex steamruntime 1 0)#g" \
-		"${FILESDIR}"/steam-wrapper.sh > steam-wrapper.sh || die
-
-	# Still need EPREFIX in the sed replacements above because the
-	# regular expression used by hprefixify doesn't match there.
+	sed "s#@@PVR@@#${PVR}#g" "${FILESDIR}"/steam-wrapper-r2.sh > steam-wrapper.sh || die
 	hprefixify bin_steam.sh steam-wrapper.sh
 
 	# Allow the desktop launcher to use wrappers from the PATH.
 	sed -i "s:/usr/bin/::g" steam.desktop || die
+
+	cd bootstrap || die
+
+	# Reduce the size of the new bootstrap tarball.
+	rm -r linux32/ ubuntu12_32/ ubuntu12_64/{fossilize_replay,streaming_client} || die
+
+	# Some of Valve's zip files lack executable bits.
+	scanelf -Rqi . | cut -d" " -f3 | xargs chmod a+x || die
+	find -type f -exec awk '/^#!/ {print FILENAME} {nextfile}' {} + | xargs chmod a+x || die
+}
+
+src_compile() {
+	cd bootstrap || die
+	ebegin "Recreating bootstraplinux_ubuntu12_32.tar.xz for the 64-bit client"
+	tar -Jcf "${S}"/bootstraplinux_ubuntu12_32.tar.xz * || die
+	eend $?
 }
 
 src_install() {
-	emake install-{icons,bootstrap} \
+	emake install-{appdata,bootstrap,icons} \
 		  DESTDIR="${D}" PREFIX="${EPREFIX}/usr"
 
 	newbin steam-wrapper.sh steam
@@ -184,35 +157,22 @@ src_install() {
 
 pkg_postinst() {
 	xdg_pkg_postinst
+	echo
 
 	elog "Execute ${EPREFIX}/usr/bin/steam to download and install the actual"
-	elog "client into your home folder. After installation, the script"
-	elog "also starts the client from your home folder."
-	elog ""
+	elog "client into your home folder. After installation, the script also"
+	elog "starts the client from your home folder."
+	echo
 
 	ewarn "The Steam client and the games are _not_ controlled by Portage."
 	ewarn "Updates are handled by the client itself."
-	ewarn ""
-
-	if ! use steamruntime; then
-		ewarn "Disabling the Steam runtime is largely ineffective as"
-		ewarn "even older games are now run in a container by default."
-		ewarn "This USE flag will be dropped entirely soon. Please read"
-		ewarn "the news item."
-		ewarn ""
-	fi
+	echo
 
 	if ! use desktop-portal; then
-		ewarn "You have disabled desktop-portal, which is not supported."
-		ewarn "An xdg-desktop-portal backend is needed for file pickers"
-		ewarn "and other desktop components to work, e.g. when adding a"
-		ewarn "non-Steam game or a new library folder."
-		ewarn ""
-	fi
-
-	if ! has_version "gnome-extra/zenity"; then
-		ewarn "Valve does not provide a xterm fallback for all calls of zenity."
-		ewarn "Please install gnome-extra/zenity for full support."
-		ewarn ""
+		ewarn "You have disabled desktop-portal, which is not supported. An"
+		ewarn "xdg-desktop-portal backend is needed for file pickers and other desktop"
+		ewarn "components to work, e.g. adding a non-Steam game or new library folder."
+		echo
 	fi
 }
+
