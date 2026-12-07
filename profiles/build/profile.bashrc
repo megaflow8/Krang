@@ -27,8 +27,7 @@ case "${CATEGORY}/${PN}" in
     media-libs/libjpeg-turbo|media-libs/libpng|media-libs/libwebp|app-arch/zstd| \
     app-arch/lz4|media-libs/soxr|app-arch/xz-utils|app-shells/bash| \
     sys-devel/binutils|dev-lang/python|dev-lang/luajit|dev-lang/lua| \
-    dev-lang/spidermonkey|llvm-core/llvm|llvm-core/clang|media-video/pipewire| \
-    media-video/wireplumber|media-libs/gstreamer|dev-libs/wayland|x11-base/xwayland| \
+    dev-lang/spidermonkey|llvm-core/llvm|llvm-core/clang|media-libs/gstreamer|dev-libs/wayland|x11-base/xwayland| \
     media-libs/vulkan-loader|media-libs/libjxl|media-libs/libavif|media-libs/openjpeg| \
     x11-wm/mutter|gnome-base/gnome-shell|gui-libs/gtk|x11-libs/gtk+| \
     gui-libs/libadwaita|media-libs/harfbuzz|media-libs/freetype|x11-libs/cairo| \
