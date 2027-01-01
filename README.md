@@ -1,5 +1,5 @@
 # Krang
 
-Custom gnome profile and ebuilds
+Custom llvm/gnome profile For local build binpkgs
 
 https://h97i.org

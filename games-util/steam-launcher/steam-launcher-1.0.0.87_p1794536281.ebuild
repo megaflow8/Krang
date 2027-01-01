@@ -175,4 +175,3 @@ pkg_postinst() {
 		echo
 	fi
 }
-
