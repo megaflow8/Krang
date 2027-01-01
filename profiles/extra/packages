@@ -1,0 +1,9 @@
+*app-admin/eclean-kernel
+*app-admin/sudo
+*app-portage/gentoolkit
+*app-shells/bash-completion
+*games-util/game-device-udev-rules
+*sys-auth/rtkit
+*sys-kernel/gentoo-kernel
+*sys-fs/dosfstools
+*dev-libs/jemalloc
