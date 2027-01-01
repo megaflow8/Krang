@@ -25,7 +25,7 @@ LIBREOFFICE_EXTENSIONS="-*"
 OFFICE_IMPLEMENTATION="libreoffice"
 
 # Global USE: Bloat, legacy & telemetrie uitschakelen
-USE="${USE} -a52 -ads -cdda -cdrom -cdr -cloudproviders -css -cups -doc -dvd -dvdr -geoclue -geolocation -gpm -gtk-doc -handbook -iptables -jack -man -qt6 -samba -scanner -startup-notification -sysprof -telemetry -xv -gui"
+USE="${USE} -a52 -ads -cdda -cdrom -cdr -cloudproviders -css -cups -doc -dvd -dvdr -geoclue -geolocation -gpm -gtk-doc -handbook -iptables -jack -man -qt6 -samba -scanner -startup-notification -sysprof -telemetry -xv -gui -smartcard -cjk -ibus"
 
 # Global USE: Performance & Assembly
 USE="${USE} asm jit orc threads"
