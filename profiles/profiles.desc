@@ -1,3 +1,1 @@
-amd64	run	stable
-amd64	build	deprecated
 amd64	default	stable
